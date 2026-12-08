@@ -1,0 +1,22 @@
+// Live-mode check: the page runs its own animation loop; verify frames advance, the craft descends, R replays.
+import { createRequire } from 'node:module';
+const require = createRequire('/usr/local/lib/node_modules/');
+const { chromium } = require('playwright');
+const browser = await chromium.launch({ executablePath: '/usr/local/bin/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl', '--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 480, height: 270 } });
+const logs = [];
+page.on('console', m => logs.push(m.type() + ': ' + m.text()));
+page.on('pageerror', e => logs.push('PAGEERROR: ' + e.message));
+await page.goto('file:///workspace/ufo-landing/ufo-landing.html?shadow=1024', { timeout: 240000 });
+await page.waitForFunction('window.__ufo && window.__ufo.ready', null, { timeout: 240000 });
+const info = () => page.evaluate(() => window.__ufo.info());
+console.log('start', JSON.stringify(await info()));
+await page.waitForTimeout(9000);
+console.log('after 9s', JSON.stringify(await info()));
+await page.keyboard.press('r');
+await page.waitForTimeout(2500);
+console.log('after R', JSON.stringify(await info()));
+await page.mouse.move(240, 135); await page.mouse.down(); await page.mouse.move(300, 150, { steps: 4 }); await page.mouse.up();
+await page.waitForTimeout(1500);
+console.log(logs.length ? logs.slice(0, 20).join('\n') : 'no console output');
+await browser.close();

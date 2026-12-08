@@ -1,0 +1,13 @@
+# dependencies and build scratch
+node_modules/
+build/
+
+# HyperFrames scratch (preview state, snapshots, render work dirs, logs)
+video/node_modules/
+video/.hyperframes/
+video/.snap/
+video/.diag/
+video/work-*/
+video/*.hf-transaction-*/
+video/renders/
+*.log
